@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+
+# Environment & Secrets (never commit tokens!)
+.env
+.env.*
+*.key
+kaggle.json
+hf_token.txt
+
+# Model weights & large local binaries (hosted on Hugging Face)
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+models/
+checkpoints/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

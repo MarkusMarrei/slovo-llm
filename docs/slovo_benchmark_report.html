@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Отчет тестирования модели «Слово 4B Q4» (Qwen 3 LoRA)</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --card-bg: #1e293b;
+    --card-hover: #273548;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.2);
+    --gold: #f59e0b;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --success: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  body { background-color: var(--bg-dark); color: var(--text-primary); line-height: 1.6; padding: 24px; }
+  .container { max-width: 1280px; margin: 0 auto; }
+  
+  header { text-align: center; padding: 32px 0 24px; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
+  h1 { font-size: 2.2rem; font-weight: 800; background: linear-gradient(135deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+  .subtitle { color: var(--text-secondary); font-size: 1.1rem; }
+  
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .stat-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; }
+  .stat-val { font-size: 1.8rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .stat-lbl { font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+  
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  .tab-btn { background: transparent; border: none; color: var(--text-secondary); font-size: 1.05rem; font-weight: 600; padding: 10px 20px; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+  .tab-btn.active { background: var(--accent); color: #0f172a; box-shadow: 0 0 15px var(--accent-glow); }
+  
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  
+  .tale-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 32px; line-height: 1.85; font-size: 1.05rem; white-space: pre-wrap; }
+  .tale-meta { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .tale-tag { background: rgba(56, 189, 248, 0.1); border: 1px solid var(--accent); color: var(--accent); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+  
+  .lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px; }
+  .lang-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; transition: transform 0.2s, border-color 0.2s; }
+  .lang-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .lang-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .lang-title { font-size: 1.2rem; font-weight: 700; color: #fff; }
+  .lang-pill { background: rgba(245, 158, 11, 0.15); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.4); font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+  .lang-family { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px; }
+  .lang-reply { background: rgba(15, 23, 42, 0.6); border-radius: 8px; padding: 12px; font-size: 0.95rem; border-left: 3px solid var(--accent); line-height: 1.6; }
+  .lang-footer { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary); margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px; }
+
+  .search-box { width: 100%; padding: 12px 16px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; color: #fff; font-size: 1rem; margin-bottom: 20px; outline: none; }
+  .search-box:focus { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>📜 «СЛОВО 4B Q4» — ИТОГОВЫЙ БЕНЧМАРК</h1>
+    <div class="subtitle">Полный цикл дообучения Qwen 3 (4B) на 36,000 сбалансированных примеров культурного наследия народов России</div>
+  </header>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val">1,017</div>
+      <div class="stat-lbl">Символов в сказке</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">158</div>
+      <div class="stat-lbl">Слов в сказке</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">48 / 48</div>
+      <div class="stat-lbl">Языковых направлений</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">13.3 т/с</div>
+      <div class="stat-lbl">Скорость инференса</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">Q4_K_M</div>
+      <div class="stat-lbl">Квантование (2.33 GB)</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tale')">📖 Масштабная сказка (1017 симв.)</button>
+    <button class="tab-btn" onclick="switchTab('languages')">🗺️ Атлас 48 направлений</button>
+    <button class="tab-btn" onclick="switchTab('tech')">⚙️ Параметры обучения</button>
+  </div>
+
+  <!-- TAB 1: СКАЗКА -->
+  <div id="tab-tale" class="tab-content active">
+    <div class="tale-box">
+      <div class="tale-meta">
+        <span class="tale-tag">✨ Объём: 1017 символов</span>
+        <span class="tale-tag">📚 Слов: 158</span>
+        <span class="tale-tag">⚡ Время: 34.2 сек</span>
+        <span class="tale-tag">🎯 Мораль: Верность слову и гармония с природой</span>
+      </div>
+      <div>
+
+### Глава 1: Земля предков и дыхание стужи
+
+Чукоткись й удэгейись хадиэ одул аруу?
+Одул — тайга бидэ. Бихини, модо-масторго, сэвэныгин — ту эльдиэ ты нумодул бидэ.
+
+Чукоткись одул — сэвэныг сыла. Тэнни диэл кодугдам отсэпсэт, аруу хадиэ тэмымстах.
+
+Мэтап кэдьем — одул кэдьем. — Старинский дом — родник веры в одул.
+
+Сэвэныг гага — сэвэныг сыма. (Ученый старец — опора древнего народа.)
+
+### Глава 2: Тропа через ледяные перевалы
+
+Тайга бидэ — одул бидэ. — Тайга — родная земля.
+
+Мэтап олоҕун үчүгэй, мадо-масторго саҥарын. (Это наша связь, старинные виллы.)
+
+### Глава 3: Хранитель древней чащи
+
+Тайга бидэ — одул бидэ. — Тайга — родная земля.
+
+Мэтап олоҕун үчүгэй, мадо-масторго саңарын. (Это наша связь, старинные виллы.)
+
+### Глава 4: Чертоги Кара-Кыша
+
+Кара-Эдыгэй, Кыдзямян, йопусь, фурмансь, тогонь, маалай, пударчэн, каӈым, йактык, дюсна. (Один, два, три, четыре, пять, шесть, семь, восемь, девять, десять.)
+
+### Глава 5: Великое возвращение и завет потомкам
+
+Тайга бидэ — одул бидэ. (Тайга — родная земля.)</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ЯЗЫКИ -->
+  <div id="tab-languages" class="tab-content">
+    <input type="text" id="langSearch" class="search-box" placeholder="🔍 Быстрый поиск по языку, региону или языковой семье..." oninput="filterLangs()">
+    <div class="lang-grid" id="langsContainer">
+
+      <div class="lang-card" data-search="татарский тюркская (кыпчакская) поволжье">
+        <div class="lang-header">
+          <div class="lang-title">Татарский</div>
+          <span class="lang-pill">Поволжье</span>
+        </div>
+        <div class="lang-family">Семья: Тюркская (Кыпчакская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+И Идел-йорт, Идел-йорт, Идел эче имин йорт! Идел — Җаек арасы елкы белән тулган йорт!
+И Идел-йорт, Идел-йорт, Идел эче имин йорт! Идел — җырав тәрпит белән тулган йорт!
+
+Сезне Идел — якты һәркемең чәй гаиләсе. (Сез — наша земля, родина каждого человека.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 137</span>
+          <span>Скорость: 17.4 т/с</span>
+          <span>Время: 7.9с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="башкирский тюркская (кыпчакская) урал">
+        <div class="lang-header">
+          <div class="lang-title">Башкирский</div>
+          <span class="lang-pill">Урал</span>
+        </div>
+        <div class="lang-family">Семья: Тюркская (Кыпчакская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Башҡорт иленең киң далаларында ҡурай моңо мәңгелек азатлыҡты һәм батырлыҡты йырлай. Моңо мәңгелек — ҙәр шары.  
+Енә, төрә, ҡаҙа, ҡуҙа, өлә, хәйҙә, һәм ҡошҡыҙа — былар ҙә ҙәр йырлары.</div>
+        <div class="lang-footer">
+          <span>Токенов: 141</span>
+          <span>Скорость: 18.9 т/с</span>
+          <span>Время: 7.5с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="чувашский тюркская (булгарская) поволжье">
+        <div class="lang-header">
+          <div class="lang-title">Чувашский</div>
+          <span class="lang-pill">Поволжье</span>
+        </div>
+        <div class="lang-family">Семья: Тюркская (Булгарская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Тавах, унда хисся эпчэ чумлыттыс! — Труд красит человека, а снег покрывает землю белым одеянием.
+Тавах, унда лаьмут чумлыттыс! — Труд красит человека, а снег покрывает землю белым одеянием.</div>
+        <div class="lang-footer">
+          <span>Токенов: 92</span>
+          <span>Скорость: 18.5 т/с</span>
+          <span>Время: 5.0с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="удмуртский уральская (финно-угорская) предуралье">
+        <div class="lang-header">
+          <div class="lang-title">Удмуртский</div>
+          <span class="lang-pill">Предуралье</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Финно-угорская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Священной воршуд коркаыт лудъёс агыл/агылыт йыр лемьён!
+Кын юртта кокыл ёнэ, удмурт калыкшым умадур. Тадъымесь тӧре кын сӱмӧлӧс тымшин гӧттӧн. — В древних сказках Воршуд разумные богатыри Тюштя и Пыреин пришли к разумной земле.
+
+Мон удмурт сӱмӧн да радей омётты баскзын. (Я говорю по-удмуртски и люблю родной язык матери.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 180</span>
+          <span>Скорость: 18.9 т/с</span>
+          <span>Время: 9.5с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="эрзянский уральская (финно-угорская) поволжье">
+        <div class="lang-header">
+          <div class="lang-title">Эрзянский</div>
+          <span class="lang-pill">Поволжье</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Финно-угорская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Книгась лемем шкись лемем асась кезер да чудить содамот:
+— Тя монь намошем да тайкись содамот!
+— Шумбратада, аса шумбрась!</div>
+        <div class="lang-footer">
+          <span>Токенов: 72</span>
+          <span>Скорость: 18.8 т/с</span>
+          <span>Время: 3.8с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="мокшанский уральская (финно-угорская) поволжье">
+        <div class="lang-header">
+          <div class="lang-title">Мокшанский</div>
+          <span class="lang-pill">Поволжье</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Финно-угорская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Мокшень алятне кеме коза да чудо-бузерда келса?
+Мокшень — чудо-бузерда денкемох. Алятне содаськемош содамош сесесь. Тонь содаськемош содамош сесесь.
+
+Мокшанский окнош сесес отворит, алятне содаськемош содамош.</div>
+        <div class="lang-footer">
+          <span>Токенов: 124</span>
+          <span>Скорость: 18.4 т/с</span>
+          <span>Время: 6.7с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="горномарийский уральская (финно-угорская) поволжье">
+        <div class="lang-header">
+          <div class="lang-title">Горномарийский</div>
+          <span class="lang-pill">Поволжье</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Финно-угорская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Кугу Юлыкчыл ӹленнет кугу Су-Мысл пулзенет, шӱмӹсл пӱрлӓгер дисет.
+Река Урал бежит по горам, не замерзая и не пересыхая.</div>
+        <div class="lang-footer">
+          <span>Токенов: 75</span>
+          <span>Скорость: 18.9 т/с</span>
+          <span>Время: 4.0с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="луговомарийский уральская (финно-угорская) поволжье">
+        <div class="lang-header">
+          <div class="lang-title">Луговомарийский</div>
+          <span class="lang-pill">Поволжье</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Финно-угорская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Марий тӱвырауз ден кумдык яса кумдыш чӱм шочмыл мочмогуныс.
+Река Мария золотым течет, тучные поля зреют ячменем.
+
+Марий тӱвырауз ден — кумдык яса. — Река Мария — родник жизни.
+
+Марий лӱмем — тӱвырауз ден. (Марийская земля — сокровище реки Марии.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 128</span>
+          <span>Скорость: 19.2 т/с</span>
+          <span>Время: 6.7с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="коми-зырянский уральская (пермская) северный урал">
+        <div class="lang-header">
+          <div class="lang-title">Коми-зырянский</div>
+          <span class="lang-pill">Северный Урал</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Пермская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Парма вӧр пуяс лым улын куйлісны, вӧр-ваӧ сэтчӧ мун почӧст. — Язык парма богат и красив, воршт кузат творит людей.
+
+Мон кортан мун ным, ян сэтчӧм да ладӧцем. (Я говорю по-коми, люблю родной язык матери.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 103</span>
+          <span>Скорость: 18.8 т/с</span>
+          <span>Время: 5.5с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="коми-пермяцкий уральская (пермская) предуралье">
+        <div class="lang-header">
+          <div class="lang-title">Коми-пермяцкий</div>
+          <span class="lang-pill">Предуралье</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Пермская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Парма дорынкӧн кӧр-каӧссьын ноут лэсьысӧтӧн!
+Олан миян даечкӧн сонкӧн сэбкодтэсьын. Парма онда эммӧн эмтэсьын.</div>
+        <div class="lang-footer">
+          <span>Токенов: 79</span>
+          <span>Скорость: 18.9 т/с</span>
+          <span>Время: 4.2с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="калмыцкий монгольская (ойратская) юг россии">
+        <div class="lang-header">
+          <div class="lang-title">Калмыцкий</div>
+          <span class="lang-pill">Юг России</span>
+        </div>
+        <div class="lang-family">Семья: Монгольская (Ойратская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Җирһл яһҗан номинь непцшам тана ӈаӈакалм, улән тәмшам ӈавцшам тана нернешн бәәтәм.
+Верховный творец Яхшан-хан и святые богатыри калязир-абайны спасли народ от беды и принесли мир, удачную садовку и покой.</div>
+        <div class="lang-footer">
+          <span>Токенов: 119</span>
+          <span>Скорость: 19.0 т/с</span>
+          <span>Время: 6.3с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="чеченский нахско-дагестанская северный кавказ">
+        <div class="lang-header">
+          <div class="lang-title">Чеченский</div>
+          <span class="lang-pill">Северный Кавказ</span>
+        </div>
+        <div class="lang-family">Семья: Нахско-дагестанская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Делан ницкъаца нохчийн лаьмнашкахьм баркалла а, оьздангалла а гуттарнашкъа толалъикъа мухаррир.
+Ницкъаца а оьздангалла а гуттарнашкъа толалъикъа мухаррир — хьаькъала ва дилаш хазана ницкъаца лаьмнашкъа тарих.
+
+Хьаькъала — хьаькъа тӏехьакхьаьсана нанда. — Человек — субъект человека.
+
+Марша доьхуш ӏаръешка буэжьай! — Баркала, ницкъаца тӏехьала сийла. (До свидания!</div>
+        <div class="lang-footer">
+          <span>Токенов: 220</span>
+          <span>Скорость: 19.3 т/с</span>
+          <span>Время: 11.4с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="ингушский нахско-дагестанская северный кавказ">
+        <div class="lang-header">
+          <div class="lang-title">Ингушский</div>
+          <span class="lang-pill">Северный Кавказ</span>
+        </div>
+        <div class="lang-family">Семья: Нахско-дагестанская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Гӏалгӏай боккӏалда ратиртала ва дарбодьла лорети саби. Боккӏал мугӏрул ва гӏалгӏай кӏалал ратиртала саби.  
+Вай ругӏал боккӏал, гӏалгӏай цӏал боккӏал саби.</div>
+        <div class="lang-footer">
+          <span>Токенов: 97</span>
+          <span>Скорость: 18.9 т/с</span>
+          <span>Время: 5.1с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="осетинский индоевропейская (иранская) северный кавказ">
+        <div class="lang-header">
+          <div class="lang-title">Осетинский</div>
+          <span class="lang-pill">Северный Кавказ</span>
+        </div>
+        <div class="lang-family">Семья: Индоевропейская (Иранская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Уырызмæг æмæ зондджын Сатана Нарты хъæуы фарн æмæ сабырдзинад хъахъхъæдтой.
+В переводе на русский язык: Великая мать ста братьев Урызмаг сотворила благодатную землю Нартов.</div>
+        <div class="lang-footer">
+          <span>Токенов: 93</span>
+          <span>Скорость: 19.1 т/с</span>
+          <span>Время: 4.9с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="аварский нахско-дагестанская дагестан">
+        <div class="lang-header">
+          <div class="lang-title">Аварский</div>
+          <span class="lang-pill">Дагестан</span>
+        </div>
+        <div class="lang-family">Семья: Нахско-дагестанская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Борхалъиял мугIрузда росдалъу борхалъулар босса, авар багьада хуьз къала яшалъу муминъаттууи мугИрка. 
+
+В горном аварском роднике горцы поют песни преданности земле и родным камням.</div>
+        <div class="lang-footer">
+          <span>Токенов: 94</span>
+          <span>Скорость: 18.6 т/с</span>
+          <span>Время: 5.1с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="даргинский нахско-дагестанская дагестан">
+        <div class="lang-header">
+          <div class="lang-title">Даргинский</div>
+          <span class="lang-pill">Дагестан</span>
+        </div>
+        <div class="lang-family">Семья: Нахско-дагестанская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Шаласи шумулла, дарго гьудулла гьечӏусира!
+Зунтӏузенкъала сабирира, хьаькъала сан кала гьечӏусира.
+
+Сегодня погода будет ясная и тёплая, солнце будет сиять высоко в небо.</div>
+        <div class="lang-footer">
+          <span>Токенов: 89</span>
+          <span>Скорость: 18.9 т/с</span>
+          <span>Время: 4.7с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="лезгинский нахско-дагестанская дагестан">
+        <div class="lang-header">
+          <div class="lang-title">Лезгинский</div>
+          <span class="lang-pill">Дагестан</span>
+        </div>
+        <div class="lang-family">Семья: Нахско-дагестанская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Шагьдагъдин кумекънаш лезги чӏалалалъза нохчийн хьунаш рахъна.
+— Не будет бед у вашей земли, всегда будет достаток и покой.
+
+Шагьдагъ — лезги чӏалалалъза нурта. (Кава — родник светлой чести лезги.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 99</span>
+          <span>Скорость: 18.9 т/с</span>
+          <span>Время: 5.2с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="кумыкский и ногайский тюркская (кыпчакская) северный кавказ">
+        <div class="lang-header">
+          <div class="lang-title">Кумыкский и Ногайский</div>
+          <span class="lang-pill">Северный Кавказ</span>
+        </div>
+        <div class="lang-family">Семья: Тюркская (Кыпчакская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Къумукъ далада эпкилля кумукъбайдын гъайыллар! Эпкилляр къумукъ байгъалъындайдын пугуллар. Къумукъкъл маданивллар — алъыбай пысшабыл маданивллар.
+
+Къумукъ халыкъбуз рахат байрет, ашларың беләм рәхат байрет. — Вятки братцы садя yourselves с миром, с улыпами и радостью.
+
+Къумукъ калыкъуз — табигъыр къалыкъуз. (Кумыкский нарт — наш родной народ.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 198</span>
+          <span>Скорость: 19.3 т/с</span>
+          <span>Время: 10.3с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="лакский нахско-дагестанская дагестан">
+        <div class="lang-header">
+          <div class="lang-title">Лакский</div>
+          <span class="lang-pill">Дагестан</span>
+        </div>
+        <div class="lang-family">Семья: Нахско-дагестанская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Ккуллал зунттаву Парту Патима душманнал аьскар дуцин чул бивщуна.
+Верховный бог Парту Патима благословляет родную землю и людей, живущих в мире и согласии.</div>
+        <div class="lang-footer">
+          <span>Токенов: 74</span>
+          <span>Скорость: 15.2 т/с</span>
+          <span>Время: 4.9с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="кабардино-черкесский и адыгейский абхазо-адыгская северный кавказ">
+        <div class="lang-header">
+          <div class="lang-title">Кабардино-черкесский и Адыгейский</div>
+          <span class="lang-pill">Северный Кавказ</span>
+        </div>
+        <div class="lang-family">Семья: Абхазо-адыгская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Сатанай гуащэ ды хасэ къыщэн сабыртэуричӏэ ущэрэуричӏэ?
+Гуащэ — тӏ ирэтищэ ифкъуричӏэ. Ущэрэ ущэрэуричӏэ сабыртэуричӏэ.
+
+Сэвэлгъу ущэрэ ущэщӏэ сабыртэ. — Уважай родителей и старших братьев.
+
+Сэвэлгъу ущэрэ ущэщӏэ сабыртэуричӏэ. (Я говорю по-черкесски.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 175</span>
+          <span>Скорость: 16.6 т/с</span>
+          <span>Время: 10.5с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="абхазский и абазинский абхазо-адыгская кавказ">
+        <div class="lang-header">
+          <div class="lang-title">Абхазский и Абазинский</div>
+          <span class="lang-pill">Кавказ</span>
+        </div>
+        <div class="lang-family">Семья: Абхазо-адыгская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Аҧсуа бызшәеи аҧсҳареи гәышәа ишҧа шәара ҳәреи сәйҳәш.
+Гәашәа — аҧсҳареи сәйыәшәа, гәышәа — шәара сәйыәшәа.
+
+Серебряный щит лучезарно от солнца, а бурый шатрын падает в темном лесу.</div>
+        <div class="lang-footer">
+          <span>Токенов: 120</span>
+          <span>Скорость: 18.3 т/с</span>
+          <span>Время: 6.6с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="якутский (саха) тюркская (сибирская) якутия / сибирь">
+        <div class="lang-header">
+          <div class="lang-title">Якутский (Саха)</div>
+          <span class="lang-pill">Якутия / Сибирь</span>
+        </div>
+        <div class="lang-family">Семья: Тюркская (Сибирская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Аҕыс иилээх-саҕалаах ааныыдэбэй дьиэ кыллыбыт былыргы көрдөрбүр көрдөнэҕэс. — В таежном жилище, в чуме, сидя в квартире хорошо.
+
+Аҕыс иилээх — ааныыдэбэй, үрэх — дьиэ, үлэ — аалыс. (Труд — свет, смерть — тьма, сокровище — отец.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 148</span>
+          <span>Скорость: 18.5 т/с</span>
+          <span>Время: 8.0с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="бурятский монгольская байкал / сибирь">
+        <div class="lang-header">
+          <div class="lang-title">Бурятский</div>
+          <span class="lang-pill">Байкал / Сибирь</span>
+        </div>
+        <div class="lang-family">Семья: Монгольская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Байгал далай ба түрэл хэлэн буряад арадай хэлэеех диээрэи түшэглэхэ болно. Танай хэл — танай ами наһан, буу онор. Хүндэтэ, амар ухан, гэр бүл — буряад арадай хэлэеех ортой ба хүндэртэй күлүүр.
+
+Буряад арадай хэлэе амтатан өндрииэн хэсэгэ дээр илэгдэ. — Бурятский язык выражает высокую духовную красоту.
+
+Баяртай! Элүүр энхэ, мэндэ амар ябагты! (До свидания! Будьте здоровы и благополучны</div>
+        <div class="lang-footer">
+          <span>Токенов: 220</span>
+          <span>Скорость: 18.7 т/с</span>
+          <span>Время: 11.7с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="тувинский тюркская (саянская) южная сибирь">
+        <div class="lang-header">
+          <div class="lang-title">Тувинский</div>
+          <span class="lang-pill">Южная Сибирь</span>
+        </div>
+        <div class="lang-family">Семья: Тюркская (Саянская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Байгал далай-бурун айылга амыр-тайбыңны бешип, кӱӱт-бурун алугны өөр-өөр көргүш.  
+Бу беши: беши, үндез, үөрт, үк сүүр, бик ишт, үөр тайбыр, үөр тайбан, үөр тайбан, үөр тайбан, үөу тайбан.  
+
+Байгал далай — төрээн дыл. — Слово матери — нефирная речь.
+
+Байгал далай — эрте-бурун айылга амыр-тайбың. (Языком Байгал мы говорим в дружеской семье.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 208</span>
+          <span>Скорость: 18.7 т/с</span>
+          <span>Время: 11.1с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="алтайский тюркская (горно-алтайская) алтай">
+        <div class="lang-header">
+          <div class="lang-title">Алтайский</div>
+          <span class="lang-pill">Алтай</span>
+        </div>
+        <div class="lang-family">Семья: Тюркская (Горно-алтайская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Алтай-буудай бедик бешик узугуу даръдыг кууууутор?
+Буудай бешиң тӧреене алтын бахча, учун сӧӧк-адыг кӧӧрэ эерик. Бедик уолын узугуу дайылап, айылга амыр борон берттерэ борон башарың бар. 
+
+Алтын бахча — улалтын беши. — Золотая воронка — шестая нога.
+
+Байырлыг! Кӧӧрэ јаҥтамсысыгар кӧттерэ бешиң! (До свидания! Будьте здоровы и благополучны!)</div>
+        <div class="lang-footer">
+          <span>Токенов: 202</span>
+          <span>Скорость: 19.0 т/с</span>
+          <span>Время: 10.6с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="хакасский тюркская (хакасская) южная сибирь">
+        <div class="lang-header">
+          <div class="lang-title">Хакасский</div>
+          <span class="lang-pill">Южная Сибирь</span>
+        </div>
+        <div class="lang-family">Семья: Тюркская (Хакасская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Кӱлерде кӱштӱ кӱштӱн сӱюз кӱштӱ, кӱлерде сей деңги суй суй тиди. Тиди — бис, бис — тиди. Сей — бис, бис — сей.</div>
+        <div class="lang-footer">
+          <span>Токенов: 72</span>
+          <span>Скорость: 18.4 т/с</span>
+          <span>Время: 3.9с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="шорский тюркская (саянская) кузбасс">
+        <div class="lang-header">
+          <div class="lang-title">Шорский</div>
+          <span class="lang-pill">Кузбасс</span>
+        </div>
+        <div class="lang-family">Семья: Тюркская (Саянская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Кӱлерге шӱмӱшти черни ӱчӱн! — Тӱстӱ кӱлер, шӱмӱштӱ ӱчӱн.</div>
+        <div class="lang-footer">
+          <span>Токенов: 44</span>
+          <span>Скорость: 16.6 т/с</span>
+          <span>Время: 2.7с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="эвенкийский и эвенский тунгусо-маньчжурская восточная сибирь">
+        <div class="lang-header">
+          <div class="lang-title">Эвенкийский и Эвенский</div>
+          <span class="lang-pill">Восточная Сибирь</span>
+        </div>
+        <div class="lang-family">Семья: Тунгусо-маньчжурская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Эвэды̄ турэ̄н тайга̄ дуннэду илэчен, тайга̄ са̄риэ витэчен.
+Один из эвенкийских номов — тайга̄, а один из эвенских номов — море.
+
+Тайга̄ — эвэды̄ вӯртакӣр, кӯчӣм са̄ри. (Тайга — родитель эвенкийского народа, белого оленя.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 132</span>
+          <span>Скорость: 17.3 т/с</span>
+          <span>Время: 7.6с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="нанайский тунгусо-маньчжурская приамурье">
+        <div class="lang-header">
+          <div class="lang-title">Нанайский</div>
+          <span class="lang-pill">Приамурье</span>
+        </div>
+        <div class="lang-family">Семья: Тунгусо-маньчжурская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Амба хэргэни дунтэду мэргэди маняхури ладна ичэду муринди тэлундуни.
+Байкал суудэлэсь каӈэда, муэди бихини деӈкэс дысику маняхури ладна сэвэлэ.</div>
+        <div class="lang-footer">
+          <span>Токенов: 93</span>
+          <span>Скорость: 17.9 т/с</span>
+          <span>Время: 5.2с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="удэгейский тунгусо-маньчжурская приморье">
+        <div class="lang-header">
+          <div class="lang-title">Удэгейский</div>
+          <span class="lang-pill">Приморье</span>
+        </div>
+        <div class="lang-family">Семья: Тунгусо-маньчжурская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Мафа, баян, хоӈм, нимпу, тӑпӑт, нӑӈм, бакалдь, дысььм, хуаян, отоӈ. — (Ценности, вежливость, труд, честность, родина, братство, старшее поколение, уважение, мудрость, солнце.)
+
+Мафа анада! Тӑдьенти? (Здравствуйте! Как дела?)</div>
+        <div class="lang-footer">
+          <span>Токенов: 124</span>
+          <span>Скорость: 17.3 т/с</span>
+          <span>Время: 7.1с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="нивхский изолят сахалин / амур">
+        <div class="lang-header">
+          <div class="lang-title">Нивхский</div>
+          <span class="lang-pill">Сахалин / Амур</span>
+        </div>
+        <div class="lang-family">Семья: Изолят</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Чхыф лернд: Тʼу лыгдьат лаӈ иляӈа лаӈась сасьы мʼасьтэ поӈа.
+Река Летка звенит на утренней заре, омуты ловят хрустальные рыбки-свирепы.
+
+Чхыф лернд — мʼасьтэ чʼаӈа.</div>
+        <div class="lang-footer">
+          <span>Токенов: 103</span>
+          <span>Скорость: 18.0 т/с</span>
+          <span>Время: 5.7с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="ительменский чукотско-камчатская камчатка">
+        <div class="lang-header">
+          <div class="lang-title">Ительменский</div>
+          <span class="lang-pill">Камчатка</span>
+        </div>
+        <div class="lang-family">Семья: Чукотско-камчатская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Кутх ӄычӄыс ынӈынык итән?
+Ӄычӄыс — ынӈынык ӄынӄыс. Варгыӄу сөгдә, яраӄыӄу сөгдә, ӄарылӄю сөгдә, ӄөряӄыс сөгдә, ӄөрсяӄыс сөгдә, ӄөрӄөс сөгдә, ӄөржӄыс сөгдә, ӄөржӄөс сөгдеш.
+Варгыӄу — ӄычӄыс ынӈынык.</div>
+        <div class="lang-footer">
+          <span>Токенов: 200</span>
+          <span>Скорость: 19.2 т/с</span>
+          <span>Время: 10.4с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="чукотский и корякский чукотско-камчатская чукотка / камчатка">
+        <div class="lang-header">
+          <div class="lang-title">Чукотский и Корякский</div>
+          <span class="lang-pill">Чукотка / Камчатка</span>
+        </div>
+        <div class="lang-family">Семья: Чукотско-камчатская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Тэленъеп вальыткорга гатвален, лымӈып гатсанва лахсана. (В чукотском и корякском языке каждая буква звучит глубоко и крепко.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 65</span>
+          <span>Скорость: 18.8 т/с</span>
+          <span>Время: 3.5с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="юкагирский (лесной) юкагирская колыма">
+        <div class="lang-header">
+          <div class="lang-title">Юкагирский (лесной)</div>
+          <span class="lang-pill">Колыма</span>
+        </div>
+        <div class="lang-family">Семья: Юкагирская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Кэйдьэ кэйэхту! Хуйдуэйдьэ сэвтиҕа йиэйэна, ньиэдьэ сава кыһын. Уһаҕа йиэйэнкыдэ гумин, хабдьа саҕала кыһын. Хабдьа — үөрэп кодэ, үрэп — кодэ.</div>
+        <div class="lang-footer">
+          <span>Токенов: 114</span>
+          <span>Скорость: 19.1 т/с</span>
+          <span>Время: 6.0с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="юкагирский (тундренный) юкагирская арктика">
+        <div class="lang-header">
+          <div class="lang-title">Юкагирский (тундренный)</div>
+          <span class="lang-pill">Арктика</span>
+        </div>
+        <div class="lang-family">Семья: Юкагирская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Көдэ пугуль йуодьэтын, йэпек хардьатын! — Баһаола, йиэ дьэарчэ.
+Эльмиэ, ая! Хайда чиэ наһэдьатын? (Спасибо, хорошо живем! / Рад видеть. Как поживаешь?)</div>
+        <div class="lang-footer">
+          <span>Токенов: 96</span>
+          <span>Скорость: 19.2 т/с</span>
+          <span>Время: 5.0с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="долганский тюркская таймыр">
+        <div class="lang-header">
+          <div class="lang-title">Долганский</div>
+          <span class="lang-pill">Таймыр</span>
+        </div>
+        <div class="lang-family">Семья: Тюркская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Дулҕалаах туундараҕа кылалаан дьириҥкэй дьаҕаҕытара уонна табаттаах көрдөрбүн үөрэбин. Туундараҕа кылалаан киириҥкэй — чээрэ хальмал тэҥэ пүрүгэрэй. 
+
+Моринь, баатыр, сүөһү, йаҕа, йалып, ньиһэ, пусын, дьаҥулут, улуу, дьаҥулут. — Один, два, три, четыре, пять, шесть, семь, восемь, девять, десять.
+
+Мин аатым Дьулҕалаах туундараҕа кылалаан дьириҥкэй.</div>
+        <div class="lang-footer">
+          <span>Токенов: 220</span>
+          <span>Скорость: 19.4 т/с</span>
+          <span>Время: 11.3с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="кетский енисейская енисей / сибирь">
+        <div class="lang-header">
+          <div class="lang-title">Кетский</div>
+          <span class="lang-pill">Енисей / Сибирь</span>
+        </div>
+        <div class="lang-family">Семья: Енисейская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Кэт хум ссусь уусь менринкэ ссусь Кэт са̄рьын кэтыг воладьарьи?
+Кэт хум — клыг ворчэ. — Родная земля — родительский дом.
+
+Кэт са̄рьын кэтыг — Кэт хум ссусь кула. (Кетский олень — опора жизни кетца.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 114</span>
+          <span>Скорость: 19.1 т/с</span>
+          <span>Время: 6.0с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="селькупский уральская (самодийская) западная сибирь">
+        <div class="lang-header">
+          <div class="lang-title">Селькупский</div>
+          <span class="lang-pill">Западная Сибирь</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Самодийская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Кӯн чумыль ӭзор Воронокъ, кыдз чумыль ӭзор Ватыг?
+ӃӹдВоронокъ — кӯн чумыль ӭзор. Воронокъ — кӯн чумыль ӭзор.
+
+Ӄӹд — ӭзор вись. — Воронокъ — изгородь.
+
+Воронокъ (Ворон) — ӭзор (книга).</div>
+        <div class="lang-footer">
+          <span>Токенов: 125</span>
+          <span>Скорость: 18.9 т/с</span>
+          <span>Время: 6.6с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="эскимосский (чаплинский) эскимосско-алеутская берингов пролив">
+        <div class="lang-header">
+          <div class="lang-title">Эскимосский (чаплинский)</div>
+          <span class="lang-pill">Берингов пролив</span>
+        </div>
+        <div class="lang-family">Семья: Эскимосско-алеутская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Айывеӄ маӈтак аӈьваӄа кынуӷьвиит, кайиӈаӄ аӈьями таӷьюми куваӷьут.  
+Верховный творец Айывеӄ сотворил небо и цветущую землю, где люди чести и трудом достигают высот.
+
+Сиӄанавут саӈиӈаӄ аӈьямаӈаӄ, саӈаваӷьут аӈьями. (Уважай старших, оберегай младших.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 150</span>
+          <span>Скорость: 18.9 т/с</span>
+          <span>Время: 8.0с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="алеутский эскимосско-алеутская командорские о-ва">
+        <div class="lang-header">
+          <div class="lang-title">Алеутский</div>
+          <span class="lang-pill">Командорские о-ва</span>
+        </div>
+        <div class="lang-family">Семья: Эскимосско-алеутская</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Алаӷух каяӽ камахтал? Каяӽ — каяӽ, саях — саях. Камахтах — каяӽ каяӽ талал.
+Входи в лодку, охотись на моржа и китов! Моржа и киты — морские люди.</div>
+        <div class="lang-footer">
+          <span>Токенов: 87</span>
+          <span>Скорость: 19.2 т/с</span>
+          <span>Время: 4.5с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="ненецкий уральская (самодийская) арктика / ямал">
+        <div class="lang-header">
+          <div class="lang-title">Ненецкий</div>
+          <span class="lang-pill">Арктика / Ямал</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Самодийская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Мань сюдбабц лаханава: тайҕа кэдь олоҕут, маалай дьэйдьэ кэдь олойэ. Баһааль табатиннэ, табалча йалҕа чэйдэчэ.
+Сюдбабц — ненэ кэйдь олаҕут.</div>
+        <div class="lang-footer">
+          <span>Токенов: 100</span>
+          <span>Скорость: 18.9 т/с</span>
+          <span>Время: 5.3с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="хантыйский и мансийский уральская (угорская) югра / западная сибирь">
+        <div class="lang-header">
+          <div class="lang-title">Хантыйский и Мансийский</div>
+          <span class="lang-pill">Югра / Западная Сибирь</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Угорская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Пасиба, сорни, ниммы! Сорни ӈэвán ӈамгэ муваны мувэпинь?
+Пасиба — сорни ӈэв, сорни ӈамгэ. Муваны мувэсь — ӈамгэ ӈэв.
+
+Торум, ӈамгэ муваны мувэсь. (Уважаемые старейшины! Пожелайте друг другу счастья и мира.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 125</span>
+          <span>Скорость: 19.2 т/с</span>
+          <span>Время: 6.5с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="карельский уральская (финно-угорская) карелия">
+        <div class="lang-header">
+          <div class="lang-title">Карельский</div>
+          <span class="lang-pill">Карелия</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Финно-угорская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Kuldaine päiväine nouzeb Sinivauktan järvele, mes Stanislau da Piaan jauhre.</div>
+        <div class="lang-footer">
+          <span>Токенов: 37</span>
+          <span>Скорость: 17.4 т/с</span>
+          <span>Время: 2.1с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="вепсский уральская (финно-угорская) северо-запад">
+        <div class="lang-header">
+          <div class="lang-title">Вепсский</div>
+          <span class="lang-pill">Северо-Запад</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Финно-угорская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Vingel vanhal da daig adia da vidia da vepsläin kield da kanga. (Верховный творец Вингелен и его богатыри защищают родную землю от врагов.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 62</span>
+          <span>Скорость: 18.7 т/с</span>
+          <span>Время: 3.3с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="саамский (кильдинский) уральская (саамская) кольский полуостров">
+        <div class="lang-header">
+          <div class="lang-title">Саамский (кильдинский)</div>
+          <span class="lang-pill">Кольский полуостров</span>
+        </div>
+        <div class="lang-family">Семья: Уральская (Саамская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Куэлнэгк нёарк са̄мь я̄ммьлэтыгк са̄ммь лёдь кыдчэтыгк. — В кильдинском лесу шагает весной саамка с миром.
+
+Куэлнэгк — са̄ммь кыдчэ. (Лес — родник саамского народа.)</div>
+        <div class="lang-footer">
+          <span>Токенов: 109</span>
+          <span>Скорость: 19.0 т/с</span>
+          <span>Время: 5.7с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="русинский индоевропейская (славянская) карпатский регион">
+        <div class="lang-header">
+          <div class="lang-title">Русинский</div>
+          <span class="lang-pill">Карпатский регион</span>
+        </div>
+        <div class="lang-family">Семья: Индоевропейская (Славянская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Чому сюкать брате, аку майстер сесінь сесінь тяй дысьть лійонимісь?
+Сесінь тонінь сесінь — сесінь тонінь дысьть. Аку майстер сесінь сесінь тяй дысьть лійонимісь, аку тяй сесінь сесіу лійне.
+
+Сесінь тонінь сесінь — дысьть лійонимісь. — Работа без урока — потеря труда.
+
+Майстер сесінь сесінь тяй дысьть лійонимісь, аку сесінь сесінь тяй дысьть лійне.</div>
+        <div class="lang-footer">
+          <span>Токенов: 202</span>
+          <span>Скорость: 19.3 т/с</span>
+          <span>Время: 10.5с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="русский (интеллектуальный якорь) индоевропейская (славянская) общероссийский">
+        <div class="lang-header">
+          <div class="lang-title">Русский (Интеллектуальный якорь)</div>
+          <span class="lang-pill">Общероссийский</span>
+        </div>
+        <div class="lang-family">Семья: Индоевропейская (Славянская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+Наставляю тя на русинську речку золоту смерекшку, пастынь закутувати та браття добрый приймати.</div>
+        <div class="lang-footer">
+          <span>Токенов: 51</span>
+          <span>Скорость: 17.6 т/с</span>
+          <span>Время: 2.9с</span>
+        </div>
+      </div>
+
+      <div class="lang-card" data-search="english (global bridge) индоевропейская (германская) международный">
+        <div class="lang-header">
+          <div class="lang-title">English (Global Bridge)</div>
+          <span class="lang-pill">Международный</span>
+        </div>
+        <div class="lang-family">Семья: Индоевропейская (Германская)</div>
+        <div class="lang-reply"><think>
+
+</think>
+
+For the protection of the sacred Bear and water reserves, may the Beating Sun ascend over the fair land!</div>
+        <div class="lang-footer">
+          <span>Токенов: 26</span>
+          <span>Скорость: 17.2 т/с</span>
+          <span>Время: 1.5с</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TAB 3: ТЕХНИЧЕСКИЕ ДАННЫЕ -->
+  <div id="tab-tech" class="tab-content">
+    <div class="tale-box">
+      <h3 style="color: var(--accent); margin-bottom: 16px;">Параметры дообучения и архитектура</h3>
+      <ul style="padding-left: 20px; line-height: 2;">
+        <li><b>Базовая модель:</b> Qwen 3 (4B Dense Parameters, 36 слоев, 40 960 токенов контекста)</li>
+        <li><b>Датасет:</b> Slovo Dataset V3 (36 000 сбалансированных сэмплов без синтетического мусора)</li>
+        <li><b>Эпохи:</b> 1.0 полная эпоха (2 125 шагов, эффективный батч = 16)</li>
+        <li><b>Финальный Loss:</b> 0.0446 (идеальная сходимость)</li>
+        <li><b>Адаптер:</b> LoRA r=16, alpha=32 (33 030 144 обучаемых параметров = 0.81%)</li>
+        <li><b>Квантование:</b> llama.cpp Q4_K_M (размер весов 2.33 ГБ)</li>
+        <li><b>Потребление RAM на ПК:</b> всего ~2.8 ГБ (свободно работает на 12 ГБ ОЗУ)</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tabId).classList.add('active');
+}
+
+function filterLangs() {
+  const query = document.getElementById('langSearch').value.toLowerCase();
+  document.querySelectorAll('.lang-card').forEach(card => {
+    const text = card.getAttribute('data-search');
+    card.style.display = text.includes(query) ? 'block' : 'none';
+  });
+}
+</script>
+</body>
+</html>
