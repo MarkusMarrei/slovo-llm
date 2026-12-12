@@ -1,0 +1,9 @@
+﻿Direction,Model,N,chrF++,spBLEU,BLEU_intl,Avg_tok_s,Peak_RAM_MB
+bak_Cyrl->rus_Cyrl,base_q4,50,28.4,11.61,7.1,12.95,4605.5
+bak_Cyrl->rus_Cyrl,slovo_q4,50,16.39,4.4,2.17,13.16,4598.4
+rus_Cyrl->bak_Cyrl,base_q4,50,15.51,5.73,2.33,15.65,4602.0
+rus_Cyrl->bak_Cyrl,slovo_q4,50,9.31,0.12,0.08,15.69,4598.4
+rus_Cyrl->tat_Cyrl,base_q4,50,17.68,6.92,3.02,16.74,4575.9
+rus_Cyrl->tat_Cyrl,slovo_q4,50,10.64,1.07,0.16,15.57,4572.2
+tat_Cyrl->rus_Cyrl,base_q4,50,25.61,10.36,5.51,14.59,4584.6
+tat_Cyrl->rus_Cyrl,slovo_q4,50,16.63,3.78,1.83,13.86,4581.0

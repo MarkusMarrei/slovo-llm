@@ -66,6 +66,13 @@ Unlike conventional multilingual models trained on noisy Wikipedia scrapes or br
 ├── SLOVO.jpg                          # Official project banner
 ├── LICENSE                            # Apache 2.0 License
 ├── .gitignore
+├── assets/
+│   └── benchmarks/                    # Evaluation figures (PNG, 300 DPI)
+├── benchmarks/                        # Metric summaries & per-language CSV tables
+│   ├── benchmark_results_summary.json
+│   ├── benchmark_results_summary.txt
+│   ├── flores_per_direction.csv
+│   └── holdout_per_language.csv
 ├── datasets/
 │   ├── README.md                      # Dataset schema & version comparison
 │   ├── v0.1-alpha/                    # Alpha Folklore Corpus (11,500 pairs)
@@ -88,6 +95,57 @@ Unlike conventional multilingual models trained on noisy Wikipedia scrapes or br
 - **Uralic (Finno-Ugric & Samoyedic):** Udmurt, Komi-Zyrian, Komi-Permyak, Erzya, Moksha, Meadow Mari, Hill Mari, Karelian, Veps, Nenets, Selkup, Khanty, Mansi, Kildin Sámi
 - **Mongolic, Tungusic & Paleosiberian:** Buryat, Kalmyk, Evenki, Even, Nanai, Udege, Chukchi, Koryak, Itelmen, Nivkh, Aleut, Ket, Yukaghir
 - **Slavic & Anchors:** Russian, Rusyn, Belarusian, Ukrainian, English (Global Bridge)
+
+---
+
+## 📊 Benchmarks & Empirical Evaluation
+
+We evaluated **Slovo-4B** against the unadapted **Base `Qwen/Qwen3-4B` (`Q4_K_M`)** baseline under identical inference parameters (`llama-cpp-python`, CPU/APU edge runtime, `temperature=0.1`, `repeat_penalty=1.1`), using standard `sacrebleu` metrics (**`chrF++`**, **`spBLEU`** via FLORES-200 SentencePiece, and **`BLEU`**) alongside **Extended Cyrillic Orthography Fidelity**.
+
+### 1. Ablation on Strictly Unseen Indigenous Hold-out (`n=54`, 0% Train Overlap)
+
+To ensure zero data contamination, we isolated strictly unseen parallel translation pairs across 33 indigenous languages that have zero prompt or reference overlap with the training split:
+
+| Model (`Q4_K_M`, 2.33 GB) | `chrF++` | `spBLEU` | `BLEU (intl)` | Extended Cyrillic Fidelity | Unseen Win Rate |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Base `Qwen/Qwen3-4B`** *(No LoRA)* | `11.86` | `1.24` | `0.51` | `40.0%` | — |
+| **`Slovo-4B`** *(Qwen3-4B + LoRA)* | **`34.66`** *(+22.8)* | **`23.57`** *(+22.3)* | **`23.39`** *(+22.9)* | **`80.0%`** *(2×)* | **`29 / 33` (`87.9%`)** |
+
+<div align="center">
+  <img src="assets/benchmarks/fig1_ablation_unseen_holdout.png" alt="Ablation on Unseen Indigenous Hold-out" width="88%">
+</div>
+
+<div align="center">
+  <img src="assets/benchmarks/fig2_per_language_unseen_chrf.png" alt="Per-Language chrF++ Gains Across 33 Languages" width="92%">
+</div>
+
+*(Across the broader 184-pair validation split covering all 46 languages, `Slovo-4B` achieves `chrF++ = 72.69` vs. `13.15` for Base `Qwen3-4B`, and `86.2%` vs. `36.9%` Extended Cyrillic fidelity. Full per-language metrics are available in [`benchmarks/holdout_per_language.csv`](./benchmarks/holdout_per_language.csv).)*
+
+### 2. Edge Quantization Trade-off (`Q4_K_M` 2.33 GB vs. `Q8_0` 3.99 GB)
+
+We compared both official GGUF quantizations across matched evaluation subsets (`flores_80` and `holdout_92`) on consumer CPU hardware:
+
+| Quantization | Size | External `chrF++` (`flores_80`) | Validation `chrF++` (`holdout_92`) | CPU Speed (`tok/s`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **`Slovo-4B Q4_K_M`** | **2.33 GB** | **`13.69`** | `63.89` | **`12.12 – 14.29 tok/s`** *(up to `18.4 tok/s` long-form)* |
+| **`Slovo-4B Q8_0`** | 3.99 GB | `13.53` | **`71.44`** | `8.52 – 8.79 tok/s` |
+
+<div align="center">
+  <img src="assets/benchmarks/fig3_quantization_q4_vs_q8.png" alt="Edge Quantization Q4_K_M vs Q8_0" width="94%">
+</div>
+
+### 3. Cross-Domain & Language Retention Profile (`FLORES-200`)
+
+| Benchmark Split | Base `Qwen3-4B` (`chrF++`) | `Slovo-4B` (`chrF++`) | Notes |
+| :--- | :---: | :---: | :--- |
+| **Unseen Indigenous Hold-out (`n=54`)** | `11.86` | **`34.66`** | Target indigenous & cultural translation gain (`+22.8`) |
+| **FLORES-200 `RU -> EN` (`n=30`)** | `60.69` | `52.87` | `100%` language compliance on general EN/RU tasks |
+| **FLORES-200 `EN -> RU` (`n=30`)** | `48.88` | `30.78` | Retains fluent Russian generation (`100%` compliance) |
+| **FLORES-200 News `tat/bak` (`n=200`)** | `21.90` | `13.38` | Out-of-domain modern scientific/medical news vs. folklore corpus |
+
+<div align="center">
+  <img src="assets/benchmarks/fig4_domain_shift_profile.png" alt="Cross-Domain Performance Profile" width="88%">
+</div>
 
 ---
 
@@ -184,9 +242,17 @@ tokenizer = AutoTokenizer.from_pretrained("MarkusMarrei/slovo-4b-lora")
 
 ---
 
+### 📊 Краткие результаты бенчмарков
+
+- **Строгий Hold-out без пересечения с обучением (`n=54`, 33 языка):** прирост относительно базовой `Qwen/Qwen3-4B` составил **`11.86 → 34.66 chrF++`** (`+22.8`), **`1.24 → 23.57 spBLEU`**, сохранность редкой кириллицы удвоилась с **`40.0%` до `80.0%`** (улучшение на **29 из 33 языков — 87.9%**). На полном валидационном срезе (`n=184`, 46 языков) — `chrF++ = 72.69` против `13.15` у базы.
+- **Квантование `Q4_K_M` (2.33 ГБ) vs `Q8_0` (3.99 ГБ):** 4-битная версия сохраняет качество на внешнем тесте (`13.69` vs `13.53 chrF++`) и работает на CPU в **1.4–1.7 раза быстрее** (`12.1–14.3 т/с` на переводах, до `18.4 т/с` на связном тексте).
+
+---
+
 ### 📂 Подробнее внутри репозитория
 
 - [`datasets/`](./datasets/) — исходные файлы обоих поколений датасетов (`v0.1-alpha` и `v3.0-grand`) в формате `.jsonl`.
+- [`benchmarks/`](./benchmarks/) — сырые и сводные таблицы метрик (`chrF++`, `spBLEU`, `BLEU`) и графики [`assets/benchmarks/`](./assets/benchmarks/).
 - [`docs/SLOVO_RESEARCH_ARTICLE.md`](./docs/SLOVO_RESEARCH_ARTICLE.md) — подробная статья-хроника о создании проекта.
 - [`docs/slovo_benchmark_report.html`](./docs/slovo_benchmark_report.html) — интерактивный HTML-отчёт проверки модели по 48 направлениям.
 

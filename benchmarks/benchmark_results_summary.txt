@@ -1,0 +1,45 @@
+========================================================================
+SLOVO-4B BENCHMARK SUMMARY REPORT
+========================================================================
+
+[1] HOLD-OUT VALIDATION 46 LANGUAGES (184 pairs, mixed split):
+  base_q4    -> chrF++=13.15 | spBLEU=1.97 | BLEU=1.51 | ExtCyr=36.9% | 16.79 t/s | RAM=4522.4 MB
+  slovo_q4   -> chrF++=72.69 | spBLEU=67.17 | BLEU=66.44 | ExtCyr=86.2% | 12.48 t/s | RAM=4586.4 MB
+
+[1B] STRICTLY UNSEEN ZERO-LEAKAGE HOLD-OUT (0% overlap with train_v3.jsonl):
+  base_q4    (n=54) -> chrF++=11.86 | spBLEU=1.24 | BLEU=0.51 | ExtCyr=40.0%
+  slovo_q4   (n=54) -> chrF++=34.66 | spBLEU=23.57 | BLEU=23.39 | ExtCyr=80.0%
+
+[2] FLORES-200 (200 pairs: tat_Cyrl <-> rus_Cyrl, bak_Cyrl <-> rus_Cyrl):
+  base_q4    -> chrF++=21.9 | spBLEU=9.13 | BLEU=4.66 | 15.25 t/s | RAM=4605.5 MB
+  slovo_q4   -> chrF++=13.38 | spBLEU=2.44 | BLEU=1.15 | 14.59 t/s | RAM=4598.4 MB
+  Direction bak_Cyrl->rus_Cyrl:
+    base_q4   : chrF++=28.4 | spBLEU=11.61 | BLEU=7.1
+    slovo_q4  : chrF++=16.39 | spBLEU=4.4 | BLEU=2.17
+  Direction rus_Cyrl->bak_Cyrl:
+    base_q4   : chrF++=15.51 | spBLEU=5.73 | BLEU=2.33
+    slovo_q4  : chrF++=9.31 | spBLEU=0.12 | BLEU=0.08
+  Direction rus_Cyrl->tat_Cyrl:
+    base_q4   : chrF++=17.68 | spBLEU=6.92 | BLEU=3.02
+    slovo_q4  : chrF++=10.64 | spBLEU=1.07 | BLEU=0.16
+  Direction tat_Cyrl->rus_Cyrl:
+    base_q4   : chrF++=25.61 | spBLEU=10.36 | BLEU=5.51
+    slovo_q4  : chrF++=16.63 | spBLEU=3.78 | BLEU=1.83
+
+[3] KNOWLEDGE RETENTION (25 RU + 25 EN validation split):
+  base_q4    [ru] -> chrF++=26.81 | Compliance=100.0% | avg_words=99.9 | 16.92 t/s
+  base_q4    [en] -> chrF++=29.42 | Compliance=100.0% | avg_words=157.5 | 17.17 t/s
+  slovo_q4   [ru] -> chrF++=82.43 | Compliance=100.0% | avg_words=79.8 | 18.34 t/s
+  slovo_q4   [en] -> chrF++=95.91 | Compliance=100.0% | avg_words=89.6 | 18.39 t/s
+
+[3B] UNSEEN FLORES-200 EN<->RU RETENTION (60 pairs, 0% overlap):
+  base_q4    -> Overall chrF++=54.53 (spBLEU=32.81) | EN->RU=48.88 | RU->EN=60.69
+  slovo_q4   -> Overall chrF++=41.43 (spBLEU=20.23) | EN->RU=30.78 | RU->EN=52.87
+
+[4] EDGE QUANTIZATION Q4_K_M vs Q8_0 (Matched Subsets):
+  Subset holdout_92:
+    slovo_q4  : chrF++=63.89 | spBLEU=56.82 | 12.12 t/s | RAM=4586.4 MB | Load=2.04s
+    slovo_q8  : chrF++=71.44 | spBLEU=65.42 | 8.79 t/s | RAM=4500.5 MB | Load=1.25s
+  Subset flores_80:
+    slovo_q4  : chrF++=13.69 | spBLEU=2.19 | 14.29 t/s | RAM=4598.4 MB | Load=1.94s
+    slovo_q8  : chrF++=13.53 | spBLEU=2.06 | 8.52 t/s | RAM=4594.2 MB | Load=0.7s
