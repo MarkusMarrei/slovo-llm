@@ -9,6 +9,8 @@
   [![LoRA Final](https://img.shields.io/badge/🤗%20LoRA-slovo--4b--lora-green.svg)](https://huggingface.co/MarkusMarrei/slovo-4b-lora)
   [![Dataset v3](https://img.shields.io/badge/🤗%20Dataset-39.9K%20Pairs-orange.svg)](https://huggingface.co/datasets/MarkusMarrei/slovo-dataset)
   [![Languages](https://img.shields.io/badge/Languages-46%20Indigenous%20%2B%20Anchors-teal.svg)](#-supported-languages)
+  [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25148374.svg)](https://doi.org/10.5281/zenodo.25148374)
+  [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--8098--2652-brightgreen.svg)](https://orcid.org/0009-0008-8098-2652)
   [![License](https://img.shields.io/badge/License-Apache%202.0%20%2F%20CC%20BY--NC--SA-yellow.svg)](#-license--citation)
 
 </div>
@@ -256,7 +258,57 @@ tokenizer = AutoTokenizer.from_pretrained("MarkusMarrei/slovo-4b-lora")
 - [`docs/SLOVO_RESEARCH_ARTICLE.md`](./docs/SLOVO_RESEARCH_ARTICLE.md) — подробная статья-хроника о создании проекта.
 - [`docs/slovo_benchmark_report.html`](./docs/slovo_benchmark_report.html) — интерактивный HTML-отчёт проверки модели по 48 направлениям.
 
+---
+
+### 📄 Технический отчёт (Zenodo) и цитирование
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25148374.svg)](https://doi.org/10.5281/zenodo.25148374)
+
+- **Статья-отчёт (EN + RU PDF, 19 стр.):** [Slovo-4B: Fine-Tuning a 4-Billion-Parameter Multilingual Language Model for 46 Indigenous and Regional Languages via Authentic Folklore Corpora](https://zenodo.org/records/25148374)
+- **Автор:** Markus Marrei · **ORCID:** [0009-0008-8098-2652](https://orcid.org/0009-0008-8098-2652)
+- **Version DOI (`1.0.0`):** [`10.5281/zenodo.25148374`](https://doi.org/10.5281/zenodo.25148374) · **Concept DOI (все версии):** [`10.5281/zenodo.25148373`](https://doi.org/10.5281/zenodo.25148373)
+
+```bibtex
+@techreport{marrei2026slovo,
+  author       = {Marrei, Markus},
+  title        = {{Slovo-4B: Fine-Tuning a 4-Billion-Parameter Multilingual Language Model for 46 Indigenous and Regional Languages via Authentic Folklore Corpora}},
+  year         = {2026},
+  month        = dec,
+  institution  = {Zenodo},
+  version      = {1.0.0},
+  doi          = {10.5281/zenodo.25148374},
+  url          = {https://doi.org/10.5281/zenodo.25148374}
+}
+```
+
 </details>
+
+---
+
+## 📄 Technical Report & Citation
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25148374.svg)](https://doi.org/10.5281/zenodo.25148374)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0008--8098--2652-brightgreen.svg)](https://orcid.org/0009-0008-8098-2652)
+
+The complete bilingual (**English + Russian**, 19 pages) engineering and benchmark report is published with open access on **Zenodo**:
+
+- **Report URL:** [https://zenodo.org/records/25148374](https://zenodo.org/records/25148374)
+- **Version DOI (`1.0.0`):** [`10.5281/zenodo.25148374`](https://doi.org/10.5281/zenodo.25148374) · **Concept DOI (All Versions):** [`10.5281/zenodo.25148373`](https://doi.org/10.5281/zenodo.25148373)
+- **Author:** Markus Marrei · **ORCID:** [0009-0008-8098-2652](https://orcid.org/0009-0008-8098-2652)
+- **Highlights:** Zero-Wikipedia corpus engineering (`v0.1-alpha` → `v3.0-grand`), multi-GPU `gemma-4` PCIe bottleneck vs. single-GPU `Qwen3-4B` LoRA training, two-stage GGUF quantization, `sacrebleu` benchmarks (`11.86 → 34.66 chrF++`, `40% → 80%` Extended Cyrillic), and transparent failure-mode analysis.
+
+```bibtex
+@techreport{marrei2026slovo,
+  author       = {Marrei, Markus},
+  title        = {{Slovo-4B: Fine-Tuning a 4-Billion-Parameter Multilingual Language Model for 46 Indigenous and Regional Languages via Authentic Folklore Corpora}},
+  year         = {2026},
+  month        = dec,
+  institution  = {Zenodo},
+  version      = {1.0.0},
+  doi          = {10.5281/zenodo.25148374},
+  url          = {https://doi.org/10.5281/zenodo.25148374}
+}
+```
 
 ---
 
@@ -264,14 +316,5 @@ tokenizer = AutoTokenizer.from_pretrained("MarkusMarrei/slovo-4b-lora")
 
 - **Code, Documentation & Production Qwen3 Weights:** [Apache 2.0 License](./LICENSE)
 - **Datasets (`datasets/v0.1-alpha` & `datasets/v3.0-grand`):** [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) *(non-commercial research & preservation)*
+- **Technical Report (`Zenodo`):** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Alpha Prototype (`slovo-4b-folklore-alpha`):** Subject to [Gemma Terms of Use](https://ai.google.dev/gemma/terms)
-
-```bibtex
-@misc{slovo2026multilingual,
-  title={Slovo-4B: Open Multilingual LLM and Authentic Folklore Corpus for 46 Indigenous Languages},
-  author={Markus Marrei and Collaborators},
-  year={2026},
-  howpublished={\url{https://huggingface.co/MarkusMarrei/slovo-4b}},
-  note={Datasets archived on GitHub and Hugging Face}
-}
-```
